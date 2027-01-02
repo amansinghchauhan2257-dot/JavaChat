@@ -2,16 +2,17 @@
 package com.example.JavaChat.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public class ErrorResponse {
 
     private int status;
-    private String message;
+    private List<String> messages;
     private LocalDateTime timestamp;
 
-    public ErrorResponse(int status, String message) {
+    public ErrorResponse(int status, List<String> messages) {
         this.status = status;
-        this.message = message;
+        this.messages = messages;
         this.timestamp = LocalDateTime.now();
     }
 
@@ -19,8 +20,8 @@ public class ErrorResponse {
         return status;
     }
 
-    public String getMessage() {
-        return message;
+    public List<String> getMessages() {
+        return messages;
     }
 
     public LocalDateTime getTimestamp() {

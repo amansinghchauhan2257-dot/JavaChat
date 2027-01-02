@@ -6,7 +6,7 @@ import com.example.JavaChat.entity.User;
 import com.example.JavaChat.dto.LoginRequest;
 import com.example.JavaChat.service.UserService;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -18,7 +18,7 @@ public class UserController {
     }
 
     @PostMapping("/register")
-    public UserResponse registerUser(@RequestBody RegisterRequest request) {
+    public UserResponse registerUser(@Valid @RequestBody RegisterRequest request) {
         return userService.registerUser(request);
     }
 
