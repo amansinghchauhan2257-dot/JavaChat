@@ -9,17 +9,22 @@ import com.example.JavaChat.entity.User;
 import com.example.JavaChat.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import com.example.JavaChat.dto.LoginResponse;
+import com.example.JavaChat.security.JwtService;
 
 @Service
 public class UserService {
-
+    private final JwtService jwtService;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
     public UserService(UserRepository userRepository,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       JwtService jwtService) {
+
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
     }
 
 
@@ -48,11 +53,14 @@ public class UserService {
         );
     }
 
-    public UserResponse loginUser(LoginRequest request) {
+
+    public LoginResponse loginUser(LoginRequest request) {
 
         // Find the user using their email
         User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() ->  new InvalidCredentialsException("Invalid email or password"));
+                .orElseThrow(() -> new InvalidCredentialsException(
+                        "Invalid email or password"
+                ));
 
         // Verify the entered password against the stored hash
         boolean passwordMatches = passwordEncoder.matches(
@@ -61,16 +69,25 @@ public class UserService {
         );
 
         if (!passwordMatches) {
-            throw new InvalidCredentialsException("Invalid email or password");
+            throw new InvalidCredentialsException(
+                    "Invalid email or password"
+            );
         }
 
-        // Return user details without exposing the password hash
-        return new UserResponse(
+        // Generate JWT after successful authentication
+        String token = jwtService.generateToken(user.getEmail());
+
+        // Prepare user details without exposing the password
+        UserResponse userResponse = new UserResponse(
                 user.getId(),
                 user.getUsername(),
                 user.getEmail()
         );
+
+        // Return user details along with JWT
+        return new LoginResponse(userResponse, token);
     }
+
 
 
 }
